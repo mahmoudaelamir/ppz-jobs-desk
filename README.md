@@ -8,7 +8,7 @@ review, approve / close / reject, and contact by WhatsApp, phone or email.
 - Updates: installed copies check this repo's GitHub Releases every 4 hours (electron-updater).
 
 ## Release a new version
-1. Bump `version` in `package.json`.
-2. `npx electron-builder --win nsis --x64 --publish never`
-3. Create a GitHub release `v<version>` and upload `dist/PPZ-Jobs-Desk-Setup-<version>.exe`,
-   its `.blockmap` and `dist/latest.yml`.
+1. Bump `version` in `package.json` and commit.
+2. Push a tag with the same version: `git tag v1.3.1 && git push origin v1.3.1`.
+3. GitHub Actions (`.github/workflows/release.yml`) builds the Windows installer on
+   `windows-latest` and publishes the release; installed apps update themselves.
