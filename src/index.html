@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'">
+<title>PPZ Jobs Desk</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="side">
+  <img src="logo.png" alt="Pro Pilot Zone" class="logo">
+  <div class="brand">لوحة الوظائف</div>
+  <nav id="tabs">
+    <button data-status="pending" class="tab active">في الانتظار <span class="badge" id="c-pending">0</span></button>
+    <button data-status="approved" class="tab">ظاهرة / مقبولة <span class="badge" id="c-approved">0</span></button>
+    <button data-status="closed" class="tab">لم تعد متاحة <span class="badge" id="c-closed">0</span></button>
+    <button data-status="rejected" class="tab">مرفوضة <span class="badge" id="c-rejected">0</span></button>
+  </nav>
+  <div class="side-bottom">
+    <button id="refresh" class="ghost">⟳ تحديث</button>
+    <button id="open-settings" class="ghost">⚙ الإعدادات</button>
+    <div id="last" class="muted small"></div>
+    <div id="ver" class="muted small"></div>
+  </div>
+</aside>
+
+<main>
+  <header class="bar">
+    <div class="filters" id="types">
+      <button data-type="" class="chip active">الكل</button>
+      <button data-type="vacancy" class="chip">شركات (وظائف شاغرة)</button>
+      <button data-type="candidate" class="chip">أفراد (طالبين شغل)</button>
+      <button data-type="student" class="chip">طلاب مدرسة الطيران</button>
+    </div>
+    <input id="search" type="search" placeholder="بحث بالاسم، الوظيفة، الدولة، التليفون…">
+  </header>
+  <div id="msg" class="msg hidden"></div>
+  <section id="list" class="list"></section>
+  <div class="pager" id="pager"></div>
+</main>
+
+<dialog id="settings">
+  <form method="dialog" id="settings-form">
+    <img src="logo.png" alt="" class="logo small-logo">
+    <h2>الإعدادات</h2>
+    <label>عنوان Magento
+      <input id="s-base" dir="ltr" required>
+    </label>
+    <label>Access Token (من Magento ← System ← Integrations)
+      <input id="s-token" dir="ltr" type="password" placeholder="سيبه فاضي لو مش عايز تغيّره">
+    </label>
+    <p class="muted small">التوكن بيتحفظ مشفّر على الجهاز ده بس.</p>
+    <div class="row">
+      <button type="submit" class="gold" value="save">حفظ</button>
+      <button type="button" id="s-cancel" class="ghost">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="viewer"><img id="viewer-img" alt=""><button class="ghost" id="viewer-close">إغلاق</button></dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
