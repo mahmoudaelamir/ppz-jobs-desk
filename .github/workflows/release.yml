@@ -1,10 +1,12 @@
 name: Build & release (Windows)
 
-# Push a tag like v1.3.0 (matching package.json "version") to build the installer
-# and publish it as a GitHub Release. Installed apps pick it up automatically.
+# Runs when package.json changes on main (i.e. the version was bumped): builds the
+# installer and publishes release v<version>. If that release already exists with its
+# files, electron-builder skips the upload. Installed apps pick it up automatically.
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    paths: ["package.json"]
   workflow_dispatch:
 
 permissions:
