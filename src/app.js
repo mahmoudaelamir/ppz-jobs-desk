@@ -1,7 +1,7 @@
 "use strict";
 /* PPZ Jobs Desk — renderer. All text from the site is inserted with textContent (never HTML). */
 
-const state = { status: "pending", type: "", page: 1, items: [], total: 0, pageSize: 50, busy: false };
+const state = { mode: "jobs", status: "pending", type: "", page: 1, items: [], total: 0, pageSize: 50, busy: false };
 const $ = (id) => document.getElementById(id);
 const REFRESH_MS = 60_000;
 
@@ -86,6 +86,7 @@ async function loadCounts() {
 }
 
 async function loadList() {
+  if (state.mode !== "jobs") return loadCounts();
   if (state.busy) return;
   state.busy = true;
   try {
@@ -230,10 +231,21 @@ async function openSettings() {
   if (!$("settings").open) $("settings").showModal();
 }
 
+/** Jobs requests or the company portfolio in the main area. */
+function setMode(mode) {
+  state.mode = mode;
+  $("types").classList.toggle("hidden", mode !== "jobs");
+  $("pcats").classList.toggle("hidden", mode === "jobs");
+  $("list").classList.toggle("port", mode !== "jobs");
+  $("pager").replaceChildren();
+  $("search").placeholder = mode === "jobs" ? "بحث بالاسم، الوظيفة، الدولة، التليفون…" : "بحث بالعنوان، العميل، السنة…";
+}
+
 // ---- wiring
 for (const b of document.querySelectorAll("#tabs .tab")) {
   b.addEventListener("click", () => {
-    document.querySelectorAll("#tabs .tab").forEach((x) => x.classList.toggle("active", x === b));
+    document.querySelectorAll("#tabs .tab, #ptabs .tab").forEach((x) => x.classList.toggle("active", x === b));
+    setMode("jobs");
     state.status = b.dataset.status;
     state.page = 1;
     loadList();
@@ -247,8 +259,8 @@ for (const b of document.querySelectorAll("#types .chip")) {
     loadList();
   });
 }
-$("search").addEventListener("input", render);
-$("refresh").addEventListener("click", loadList);
+$("search").addEventListener("input", () => (state.mode === "jobs" ? render() : window.portfolio.render()));
+$("refresh").addEventListener("click", () => (state.mode === "jobs" ? loadList() : window.portfolio.load()));
 $("open-settings").addEventListener("click", openSettings);
 $("s-cancel").addEventListener("click", () => $("settings").close());
 $("viewer-close").addEventListener("click", () => $("viewer").close());

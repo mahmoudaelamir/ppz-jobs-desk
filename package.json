@@ -1,8 +1,8 @@
 {
   "name": "ppz-jobs-desk",
   "productName": "PPZ Jobs Desk",
-  "version": "1.3.0",
-  "description": "ProPilotZone jobs requests: review, approve, close and contact.",
+  "version": "1.4.0",
+  "description": "ProPilotZone jobs requests and company portfolio: review, approve, publish and contact.",
   "author": "ProPilotZone",
   "main": "src/main.js",
   "scripts": {

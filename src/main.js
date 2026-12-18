@@ -33,7 +33,7 @@ function writeSettings({ baseUrl, token }) {
 async function api(method, apiPath, body) {
   const { baseUrl, token } = readSettings();
   if (!token) return { ok: false, status: 0, error: "NO_TOKEN" };
-  if (!/^\/V1\/ppz-jobs\//.test(apiPath)) return { ok: false, status: 0, error: "BAD_PATH" };
+  if (!/^\/V1\/ppz-(jobs|portfolio)\//.test(apiPath)) return { ok: false, status: 0, error: "BAD_PATH" };
   try {
     const res = await fetch(`${baseUrl}/rest${apiPath}`, {
       method,
@@ -43,7 +43,7 @@ async function api(method, apiPath, body) {
         ...(body ? { "Content-Type": "application/json" } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(body && JSON.stringify(body).length > 200000 ? 120000 : 20000),
     });
     const text = await res.text();
     let data = null;

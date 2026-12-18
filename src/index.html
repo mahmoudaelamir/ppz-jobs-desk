@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data: blob:; style-src 'self'; script-src 'self'">
 <title>PPZ Jobs Desk</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -15,6 +15,13 @@
     <button data-status="approved" class="tab">ظاهرة / مقبولة <span class="badge" id="c-approved">0</span></button>
     <button data-status="closed" class="tab">لم تعد متاحة <span class="badge" id="c-closed">0</span></button>
     <button data-status="rejected" class="tab">مرفوضة <span class="badge" id="c-rejected">0</span></button>
+  </nav>
+  <div class="brand sub">🏆 أعمال الشركة (Portfolio)</div>
+  <nav id="ptabs">
+    <button data-pstatus="published" class="tab">منشورة على الموقع <span class="badge" id="p-published">0</span></button>
+    <button data-pstatus="draft" class="tab">مسودة <span class="badge" id="p-draft">0</span></button>
+    <button data-pstatus="hidden" class="tab">مخفية <span class="badge" id="p-hidden">0</span></button>
+    <button id="p-new" class="tab add">➕ شغلانة جديدة</button>
   </nav>
   <div class="side-bottom">
     <button id="refresh" class="ghost">⟳ تحديث</button>
@@ -32,6 +39,7 @@
       <button data-type="candidate" class="chip">أفراد (طالبين شغل)</button>
       <button data-type="student" class="chip">طلاب مدرسة الطيران</button>
     </div>
+    <div class="filters hidden" id="pcats"></div>
     <input id="search" type="search" placeholder="بحث بالاسم، الوظيفة، الدولة، التليفون…">
   </header>
   <div id="msg" class="msg hidden"></div>
@@ -57,8 +65,87 @@
   </form>
 </dialog>
 
+<dialog id="editor" class="wide">
+  <form method="dialog" id="editor-form">
+    <h2 id="e-head">شغلانة جديدة</h2>
+    <div class="grid2">
+      <label class="span2">العنوان (بيظهر على الموقع) *
+        <input id="e-title" maxlength="160" required dir="auto" placeholder="مثال: EgyptAir Cabin Crew Uniforms 2026">
+      </label>
+      <label>القسم
+        <select id="e-category"></select>
+      </label>
+      <label>الحالة
+        <select id="e-status">
+          <option value="draft">مسودة (مش ظاهرة)</option>
+          <option value="published">منشورة على الموقع</option>
+          <option value="hidden">مخفية</option>
+        </select>
+      </label>
+      <label>العميل / الجهة
+        <input id="e-client" maxlength="160" dir="auto" placeholder="مثال: EgyptAir">
+      </label>
+      <label>السنة
+        <input id="e-year" maxlength="16" dir="ltr" placeholder="2026">
+      </label>
+      <label>المكان
+        <input id="e-location" maxlength="120" dir="auto" placeholder="Cairo, Egypt">
+      </label>
+      <label>الترتيب (الأصغر الأول)
+        <input id="e-sort" type="number" min="-9999" max="9999" value="0">
+      </label>
+      <label class="span2">وصف قصير (بيظهر في الكارت) — لحد 400 حرف
+        <textarea id="e-summary" maxlength="400" rows="2" dir="auto"></textarea>
+      </label>
+      <label class="span2">التفاصيل (صفحة الشغلانة)
+        <textarea id="e-body" maxlength="8000" rows="6" dir="auto"></textarea>
+      </label>
+      <label class="span2">أهم النقاط — كل نقطة في سطر
+        <textarea id="e-highlights" maxlength="1000" rows="3" dir="auto" placeholder="450 crew members measured with Smart Sizing&#10;Delivered in 3 weeks"></textarea>
+      </label>
+      <label>لينك زرار (صفحة في الموقع تبدأ بـ / أو https://)
+        <input id="e-link" maxlength="255" dir="ltr" placeholder="/smart-sizing">
+      </label>
+      <label>كلام الزرار
+        <input id="e-link-label" maxlength="80" dir="auto" placeholder="Try Smart Sizing">
+      </label>
+      <label>فيديو YouTube / Vimeo (اختياري)
+        <input id="e-video" maxlength="255" dir="ltr" placeholder="https://youtu.be/…">
+      </label>
+      <label>أكواد المنتجات المستخدمة (مفصولة بفاصلة)
+        <input id="e-skus" maxlength="500" dir="ltr" placeholder="PPZ-SUI-0009, PPZ-SHI-0001">
+      </label>
+      <label>اسم اللينك (slug — اختياري، إنجليزي)
+        <input id="e-slug" maxlength="100" dir="ltr" placeholder="egyptair-uniforms">
+      </label>
+      <label class="check"><input id="e-featured" type="checkbox"> ⭐ مميزة (تظهر الأول)</label>
+    </div>
+    <div class="imgs">
+      <div>
+        <div class="lbl">صورة الغلاف</div>
+        <div id="e-cover" class="cover-box"></div>
+        <div class="row">
+          <label class="btn filebtn">اختار صورة<input id="e-cover-file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+          <button type="button" id="e-cover-remove" class="btn bad">شيل الغلاف</button>
+        </div>
+      </div>
+      <div class="gal-col">
+        <div class="lbl">معرض الصور (لحد 16) — الأسهم بتغيّر الترتيب</div>
+        <div id="e-gallery" class="gallery"></div>
+        <label class="btn filebtn">➕ ضيف صور<input id="e-gallery-files" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden></label>
+      </div>
+    </div>
+    <div id="e-progress" class="muted small"></div>
+    <div class="row">
+      <button type="submit" class="gold" id="e-save" value="save">حفظ</button>
+      <button type="button" id="e-cancel" class="ghost">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="viewer"><img id="viewer-img" alt=""><button class="ghost" id="viewer-close">إغلاق</button></dialog>
 
 <script src="app.js"></script>
+<script src="portfolio.js"></script>
 </body>
 </html>
